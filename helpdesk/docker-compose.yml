@@ -1,0 +1,81 @@
+name: helpdesk
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-helpdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helpdesk}
+      TZ: Europe/Warsaw
+      PGTZ: Europe/Warsaw
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+      MP_MAX_MESSAGES: "5000"
+      TZ: Europe/Warsaw
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"   # interfejs WWW + API
+      - "${MAILPIT_SMTP_PORT:-1025}:1025" # SMTP
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-helpdesk}:${POSTGRES_PASSWORD:-helpdesk}@db:5432/${POSTGRES_DB:-helpdesk}
+      JWT_SECRET: ${JWT_SECRET:-zmien-mnie-na-dlugi-losowy-ciag-znakow}
+      JWT_EXPIRE_HOURS: ${JWT_EXPIRE_HOURS:-12}
+      LOGIN_CODE_TTL_MINUTES: ${LOGIN_CODE_TTL_MINUTES:-15}
+      LOGIN_CODE_MAX_ATTEMPTS: ${LOGIN_CODE_MAX_ATTEMPTS:-5}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      MAILPIT_PUBLIC_URL: ${MAILPIT_PUBLIC_URL:-http://localhost:8025}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAILPIT_API_URL: http://mailpit:8025
+      HELPDESK_EMAIL: ${HELPDESK_EMAIL:-helpdesk@firma.pl}
+      HELPDESK_NAME: ${HELPDESK_NAME:-Helpdesk IT}
+      INBOUND_ENABLED: ${INBOUND_ENABLED:-true}
+      INBOUND_POLL_SECONDS: ${INBOUND_POLL_SECONDS:-15}
+      INBOUND_DEFAULT_CATEGORY: ${INBOUND_DEFAULT_CATEGORY:-Inne}
+      INACTIVITY_DAYS: ${INACTIVITY_DAYS:-5}
+      AUTO_RESUME_ON_REPORTER_REPLY: ${AUTO_RESUME_ON_REPORTER_REPLY:-true}
+      AGENTS_SEE_ALL_TICKETS: ${AGENTS_SEE_ALL_TICKETS:-false}
+      TZ: Europe/Warsaw
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  db_data:

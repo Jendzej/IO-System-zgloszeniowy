@@ -1,0 +1,7 @@
+# Pliki lokalne – poza repozytorium
+*.pdf
+prompt.md
+System zgloszen.md
+.idea/
+.DS_Store
+.env
