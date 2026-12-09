@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # --- Adresy ---
     frontend_url: str = "http://localhost:8080"
     # publiczny adres interfejsu Mailpit (wyświetlany na stronie logowania)
-    mailpit_public_url: str = "http://localhost:8025"
+    mailpit_public_url: str = "http://localhost:8026"
 
     # --- Poczta (Mailpit) ---
     smtp_host: str = "mailpit"

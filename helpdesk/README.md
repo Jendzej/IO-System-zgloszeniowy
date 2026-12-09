@@ -13,18 +13,18 @@ Plik `.env` nie jest potrzebny, bo `docker-compose.yml` ma wartości domyślne. 
 | Usługa | Adres |
 |---|---|
 | Aplikacja (frontend React) | http://localhost:8080 |
-| Mailpit (skrzynki pocztowe, kody logowania) | http://localhost:8025 |
-| API (Swagger) | http://localhost:8000/api/docs |
-| PostgreSQL | `localhost:5432`, baza/użytkownik/hasło: `helpdesk` |
+| Mailpit (skrzynki pocztowe, kody logowania) | http://localhost:8026 |
+| API (Swagger) | http://localhost:8001/api/docs |
+| PostgreSQL | `localhost:5433`, baza/użytkownik/hasło: `helpdesk` |
 
 Reset bazy do danych startowych: `docker compose down -v && docker compose up --build`.
 
-> Jeżeli któryś port jest zajęty, ustaw w `.env` np. `MAILPIT_UI_PORT=18025` i `MAILPIT_PUBLIC_URL=http://localhost:18025`, albo `FRONTEND_PORT=18080` i `FRONTEND_URL=http://localhost:18080`.
+> Porty na hoście są nietypowe (5433, 8001, 8026, 1026), żeby nie kolidowały z lokalnym PostgreSQL i innymi projektami. Jeżeli któryś jest zajęty, zmień go w `.env` (np. `DB_PORT=15432`). Zmieniając port Mailpit, ustaw też `MAILPIT_PUBLIC_URL`, a zmieniając port frontendu, ustaw `FRONTEND_URL`.
 
 ## Logowanie (bez haseł)
 
 1. Na stronie http://localhost:8080 wpisz adres e-mail konta testowego.
-2. W Mailpit (http://localhost:8025) otwórz wiadomość „Kod logowania: ……”.
+2. W Mailpit (http://localhost:8026) otwórz wiadomość „Kod logowania: ……”.
 3. Wpisz 6-cyfrowy kod albo kliknij link z wiadomości.
 
 Kod i link są jednorazowe, ważne 15 minut. Dozwolone jest 5 prób wpisania kodu.
@@ -76,7 +76,7 @@ Interfejs Mailpit nie ma funkcji „Napisz”, dlatego do wysyłki służy skryp
 ./scripts/wyslij-do-helpdesku.sh anna.nowak@firma.pl "Re: [ZG-5] VPN" "Router: TP-Link Archer C6, klient VPN 4.2"
 ```
 
-Można też użyć dowolnego klienta SMTP na `localhost:1025`.
+Można też użyć dowolnego klienta SMTP na `localhost:1026`.
 
 Wszystkie powiadomienia system wysyła z adresu `helpdesk@firma.pl`. Każdy uczestnik ma w Mailpit swoją skrzynkę, którą można filtrować po adresacie. Powiadomienia dotyczą:
 - przyjęcia zgłoszenia (zgłaszający) i nowego zgłoszenia (koordynator);

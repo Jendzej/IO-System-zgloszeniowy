@@ -4,7 +4,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { Alert } from '../components/Badges'
 
-const DEFAULT_MAILPIT_URL = `${window.location.protocol}//${window.location.hostname}:8025`
+const DEFAULT_MAILPIT_URL = `${window.location.protocol}//${window.location.hostname}:8026`
 
 const DEMO_ACCOUNTS = [
   ['Koordynator wsparcia', 'marek.kowalczyk@firma.pl'],

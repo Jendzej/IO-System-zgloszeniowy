@@ -10,13 +10,13 @@
 #   # komentarz do istniejącego zgłoszenia (znacznik [ZG-<nr>] w temacie)
 #   ./scripts/wyslij-do-helpdesku.sh anna.nowak@firma.pl "Re: [ZG-5] VPN" "Router: TP-Link Archer C6."
 #
-# Zmienna MAILPIT_URL pozwala wskazać inny adres (domyślnie http://localhost:8025).
+# Zmienna MAILPIT_URL pozwala wskazać inny adres (domyślnie http://localhost:8026).
 
 set -eu
 FROM="${1:?Podaj adres nadawcy}"
 SUBJECT="${2:?Podaj temat}"
 TEXT="${3:?Podaj treść}"
-MAILPIT_URL="${MAILPIT_URL:-http://localhost:8025}"
+MAILPIT_URL="${MAILPIT_URL:-http://localhost:8026}"
 HELPDESK="${HELPDESK_EMAIL:-helpdesk@firma.pl}"
 
 json_escape() {
